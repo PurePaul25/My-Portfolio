@@ -7,104 +7,90 @@ function Intro({ onFinish }) {
     const { t } = useLanguage();
     const [displayedText, setDisplayedText] = useState('');
     const [lineIndex, setLineIndex] = useState(0);
-    const [showSpinner, setShowSpinner] = useState(false);
+    const [isDoneTyping, setIsDoneTyping] = useState(false);
 
     const lines = [t.intro.welcome, t.intro.explore];
-    const currentLine = lines[lineIndex];
+    const currentLine = lines[lineIndex] || '';
 
-    // Typing animation
+    // Khóa cuộn trang khi Intro đang chạy + cho phép nhấn Esc để bỏ qua
     useEffect(() => {
-        if (lineIndex < lines.length) {
-            if (displayedText.length < currentLine.length) {
-                const timer = setTimeout(() => {
-                    setDisplayedText(currentLine.slice(0, displayedText.length + 1));
-                }, 50);
-                return () => clearTimeout(timer);
-            } else if (lineIndex < lines.length - 1) {
-                // Chuyển sang dòng tiếp theo
-                const timer = setTimeout(() => {
-                    setLineIndex(lineIndex + 1);
-                    setDisplayedText('');
-                }, 500);
-                return () => clearTimeout(timer);
-            } else {
-                // Hoàn thành text, hiển thị spinner
-                const timer = setTimeout(() => {
-                    setShowSpinner(true);
-                }, 300);
-                return () => clearTimeout(timer);
-            }
-        }
-    }, [displayedText, lineIndex, currentLine, lines.length]);
+        document.body.style.overflow = 'hidden';
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') onFinish();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [onFinish]);
 
-    // Slide up và kết thúc
+    // Typing animation (nhanh và gọn hơn)
     useEffect(() => {
-        if (showSpinner) {
-            // Sau khi spinner hiển thị, đợi một chút rồi gọi onFinish để bắt đầu quá trình exit.
-            // `AnimatePresence` trong App.jsx sẽ xử lý animation thoát.
+        if (displayedText.length < currentLine.length) {
             const timer = setTimeout(() => {
-                onFinish();
-            }, 1500); // Thời gian hiển thị spinner trước khi bắt đầu thoát
+                setDisplayedText(currentLine.slice(0, displayedText.length + 1));
+            }, 35);
             return () => clearTimeout(timer);
         }
-    }, [showSpinner, onFinish]);
+
+        if (lineIndex < lines.length - 1) {
+            const timer = setTimeout(() => {
+                setLineIndex((prev) => prev + 1);
+                setDisplayedText('');
+            }, 350);
+            return () => clearTimeout(timer);
+        }
+
+        const timer = setTimeout(() => {
+            setIsDoneTyping(true);
+        }, 200);
+        return () => clearTimeout(timer);
+    }, [displayedText, lineIndex, currentLine, lines.length]);
+
+    // Tự động thoát sau khi hoàn tất
+    useEffect(() => {
+        if (!isDoneTyping) return;
+        const timer = setTimeout(() => {
+            onFinish();
+        }, 800);
+        return () => clearTimeout(timer);
+    }, [isDoneTyping, onFinish]);
 
     return (
         <motion.div
             className="fixed inset-0 flex items-center justify-center z-9999 bg-linear-to-br from-emerald-500 to-emerald-700"
             exit={{ y: '-100vh', opacity: 0 }}
-            transition={{ duration: 0.8, ease: 'easeInOut' }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
             {/* Content box */}
             <motion.div
-                className="relative bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-12 max-w-md md:max-w-xl w-11/12 text-center"
-                initial={{ scale: 0.8, opacity: 0, y: 20 }}
+                className="relative bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl px-8 py-10 md:px-12 md:py-12 max-w-md md:max-w-2xl w-11/12 text-center overflow-hidden"
+                initial={{ scale: 0.9, opacity: 0, y: 20 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
             >
-                {/* Welcome text with typing animation */}
-                <div className="min-h-24 flex flex-col justify-center">
-                    {lineIndex === 0 && (
-                        <h1 className="text-3xl md:text-4xl font-bold bg-linear-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent">
-                            {displayedText}
-                            {displayedText.length < currentLine.length && <span className="animate-pulse">|</span>}
-                        </h1>
-                    )}
-                    {lineIndex === 1 && (
-                        <>
-                            <h1 className="text-3xl md:text-4xl font-bold bg-linear-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent mb-4">
-                                {lines[0]}
-                            </h1>
-                            <p className="text-lg text-gray-600 font-medium">
-                                {displayedText}
-                                {displayedText.length < currentLine.length && <span className="animate-pulse">|</span>}
-                            </p>
-                        </>
-                    )}
-                    {lineIndex >= 2 && (
-                        <>
-                            <h1 className="text-3xl md:text-4xl font-bold bg-linear-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent mb-4">
-                                {lines[0]}
-                            </h1>
-                            <p className="text-lg text-gray-600 font-medium">{lines[1]}</p>
-                        </>
-                    )}
-                </div>
+                {/* Khu vực chữ cố định chiều cao để không bị giật layout */}
+                <div className="min-h-28 flex flex-col justify-center">
+                    <h1 className="text-3xl md:text-4xl font-bold leading-relaxed pb-1 bg-linear-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent">
+                        {lineIndex === 0 ? displayedText : lines[0]}
+                        {lineIndex === 0 && displayedText.length < currentLine.length && (
+                            <span className="inline-block ml-0.5 text-emerald-600 animate-pulse">|</span>
+                        )}
+                    </h1>
 
-                {/* Loading spinner */}
-                {showSpinner && (
-                    <motion.div
-                        className="flex flex-col items-center gap-4 mt-8"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.5 }}
-                    >
-                        <div className="relative w-12 h-12">
-                            <div className="absolute inset-0 rounded-full border-4 border-emerald-100 border-t-emerald-500 border-r-emerald-500 animate-spin"></div>
-                        </div>
-                        <p className="text-sm font-medium text-emerald-600 animate-pulse">Loading...</p>
-                    </motion.div>
-                )}
+                    {/* Giữ sẵn chỗ cho dòng 2 (min-h-7) để h1 không bị đẩy lên khi dòng 2 xuất hiện */}
+                    <p className="text-base md:text-lg text-gray-600 font-medium min-h-7 mt-2">
+                        {lineIndex >= 1 && (
+                            <>
+                                {displayedText}
+                                {!isDoneTyping && displayedText.length < currentLine.length && (
+                                    <span className="inline-block ml-0.5 text-emerald-600 animate-pulse">|</span>
+                                )}
+                            </>
+                        )}
+                    </p>
+                </div>
             </motion.div>
         </motion.div>
     );

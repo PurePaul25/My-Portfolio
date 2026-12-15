@@ -7,6 +7,7 @@ import projectFoodHubClone from '../assets/project-food-hub.png';
 import projectQuizMaster from '../assets/project-quiz-master.png';
 import projectSakaeEducation from '../assets/project-sakae-education.png';
 import projectFreshFoodsOnline from '../assets/project-fresh-foods-online.png';
+import projectBusGo from '../assets/project-busgo.png';
 
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
@@ -35,6 +36,30 @@ export default function Projects() {
 
     const projects = [
         {
+            title: t.projects.sakae.title,
+            description: t.projects.sakae.description,
+            image: projectSakaeEducation,
+            tech: ['Vite', 'React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
+            github: 'https://github.com/PurePaul25/Sakae-Japanese-Education-Thu-Duc-Clone',
+            demo: 'https://sakae-thuduc.vercel.app/',
+        },
+        {
+            title: t.projects.busgo.title,
+            description: t.projects.busgo.description,
+            image: projectBusGo,
+            tech: ['React', 'TypeScript', 'Tailwind CSS', 'Java', 'Spring Boot', 'PostgreSQL'],
+            github: 'https://github.com/busgo-multipass',
+            demo: 'https://busgo-pass.vercel.app/',
+        },
+        {
+            title: t.projects.freshFoods.title,
+            description: t.projects.freshFoods.description,
+            image: projectFreshFoodsOnline,
+            tech: ['React', 'Tailwind CSS', 'Vite', 'Node.js', 'MongoDB'],
+            github: 'https://github.com/PurePaul25/Fresh-Foods-Online---Market4P',
+            demo: 'https://fresh-foods-online-market4p.vercel.app/',
+        },
+        {
             title: t.projects.musicPlayer.title,
             description: t.projects.musicPlayer.description,
             image: projectMusicPlayer,
@@ -57,22 +82,6 @@ export default function Projects() {
             tech: ['React', 'Node.js', 'MongoDB', 'CSS'],
             github: 'https://github.com/PurePaul25/Quiz-Game-Website',
             demo: 'https://quiz-game-website-six.vercel.app/',
-        },
-        {
-            title: t.projects.sakae.title,
-            description: t.projects.sakae.description,
-            image: projectSakaeEducation,
-            tech: ['Vite', 'React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
-            github: 'https://github.com/PurePaul25/Sakae-Japanese-Education-Thu-Duc-Clone',
-            demo: 'https://sakae-japanese-education-thu-duc.vercel.app/',
-        },
-        {
-            title: t.projects.freshFoods.title,
-            description: t.projects.freshFoods.description,
-            image: projectFreshFoodsOnline,
-            tech: ['React', 'Tailwind CSS', 'Vite', 'Node.js', 'MongoDB'],
-            github: 'https://github.com/PurePaul25/Fresh-Foods-Online---Market4P',
-            demo: 'https://fresh-foods-online-market4p.vercel.app/',
         },
     ];
 
@@ -114,7 +123,7 @@ export default function Projects() {
         // Thêm hiệu ứng gradient mờ ở hai bên cho khu vực cuộn ngang
         <section className="relative py-28 bg-gray-50 overflow-hidden">
             <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [bg-size:16px_16px]"></div>
-            <div className="max-w-6xl mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4">
                 <div className="text-center mb-10">
                     <h2 className="text-4xl md:text-5xl font-extrabold text-gray-800">
                         {t.projects.title} <span className="text-green-600">{t.projects.name}</span>
@@ -122,11 +131,6 @@ export default function Projects() {
                     <p className="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">{t.projects.description}</p>
                 </div>
                 <div className="relative">
-                    {/* Lớp phủ mờ bên trái */}
-                    <div className="absolute top-0 bottom-0 left-0 w-6 bg-linear-to-r from-gray-50 to-transparent z-10 pointer-events-none"></div>
-                    {/* Lớp phủ mờ bên phải */}
-                    <div className="absolute top-0 bottom-0 right-0 w-6 bg-linear-to-l from-gray-50 to-transparent z-10 pointer-events-none"></div>
-
                     <motion.div
                         ref={sliderRef}
                         onMouseDown={handleMouseDown}
@@ -137,8 +141,9 @@ export default function Projects() {
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, amount: 0.1 }}
-                        className="flex gap-8 overflow-x-auto snap-x snap-mandatory pb-8 px-8 pt-1 md:mx-2 cursor-grab
+                        className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-8 px-8 pt-1 md:mx-2 cursor-grab
                                    [&::-webkit-scrollbar]:h-2
+                                   [&::-webkit-scrollbar-track]:rounded-2xl
                                    [&::-webkit-scrollbar-track]:bg-gray-200
                                    [&::-webkit-scrollbar-thumb]:bg-green-600 [&::-webkit-scrollbar-thumb]:rounded-full
                                    [&::-webkit-scrollbar-thumb:hover]:bg-green-700"
@@ -149,7 +154,7 @@ export default function Projects() {
                                 variants={itemVariants}
                                 // Thêm tabIndex={0} để thẻ có thể nhận focus khi chạm trên mobile
                                 // Thêm group-focus-within để kích hoạt hiệu ứng khi thẻ được focus
-                                className="group relative snap-center shrink-0 w-[310px] h-[420px]  md:w-[340px] md:h-[420px] rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-50 transition-all duration-500"
+                                className="group relative snap-center shrink-0 w-[310px] h-[420px]  md:w-[400px] md:h-[460px] rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-50 transition-all duration-500"
                                 tabIndex={0}
                             >
                                 <img
@@ -158,7 +163,7 @@ export default function Projects() {
                                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110 group-focus-within:scale-110"
                                 />
                                 {/* Lớp phủ gradient */}
-                                <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/50 to-transparent"></div>
+                                <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/60 to-transparent"></div>
 
                                 {/* Nội dung thẻ */}
                                 <div className="relative h-full flex flex-col justify-end p-6 text-white transition-all duration-500">

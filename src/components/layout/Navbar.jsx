@@ -1,24 +1,15 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { Menu, X, Globe } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Menu, X } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../../hooks/useLanguage';
-
-const FLAGS = {
-    en: '🇺🇸',
-    vi: '🇻🇳',
-    ja: '🇯🇵',
-};
+import LanguageSelector from './LanguageSelector';
 
 function Navbar({ shouldAnimate = false }) {
     const [isOpen, setIsOpen] = useState(false);
     const [hasAnimated, setHasAnimated] = useState(false);
-    const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
-
-    // State để theo dõi mục nào đang active
     const [activeSection, setActiveSection] = useState('home');
 
-    const languageDropdownRef = useRef(null);
     const { language, changeLanguage, t } = useLanguage();
 
     const navItems = useMemo(
@@ -31,18 +22,16 @@ function Navbar({ shouldAnimate = false }) {
         [t],
     );
 
-    // Handle animation khi shouldAnimate thay đổi
     useEffect(() => {
         if (shouldAnimate && !hasAnimated) {
             setHasAnimated(true);
         }
     }, [shouldAnimate, hasAnimated]);
 
-    // Logic để xác định mục active khi cuộn trang
     useEffect(() => {
         const handleScroll = () => {
             const sections = navItems.map((item) => document.getElementById(item.path.substring(1)));
-            const scrollPosition = window.scrollY + 150; // Thêm offset để active sớm hơn
+            const scrollPosition = window.scrollY + 150;
 
             for (const section of sections) {
                 if (
@@ -59,28 +48,13 @@ function Navbar({ shouldAnimate = false }) {
         return () => window.removeEventListener('scroll', handleScroll);
     }, [navItems]);
 
-    // Handle click outside language dropdown
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (languageDropdownRef.current && !languageDropdownRef.current.contains(event.target)) {
-                setIsLanguageDropdownOpen(false);
-            }
-        };
-
-        if (isLanguageDropdownOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-            return () => document.removeEventListener('mousedown', handleClickOutside);
-        }
-    }, [isLanguageDropdownOpen]);
-
-    // Animation variants
     const containerVariants = {
         hidden: { opacity: 0 },
         visible: {
             opacity: 1,
             transition: {
                 staggerChildren: 0.12,
-                delayChildren: 0.65, // Wait for intro slide animation to start
+                delayChildren: 0.65,
             },
         },
     };
@@ -112,8 +86,8 @@ function Navbar({ shouldAnimate = false }) {
 
     return (
         <>
-            <nav className="fixed top-0 left-0 w-full bg-white/80 backdrop-blur-xl shadow-sm z-50 transition-all duration-300">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav className="fixed top-0 left-0 w-full bg-white/80 backdrop-blur-2xl shadow-sm z-50 transition-all duration-300">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center h-16">
                         {/* Logo - Left */}
                         <motion.a
@@ -126,7 +100,7 @@ function Navbar({ shouldAnimate = false }) {
                             Paul<span className="text-gray-800"> Portfolio</span>
                         </motion.a>
 
-                        {/* Container cho Desktop Menu và Action buttons (Lang + Mobile Toggle) */}
+                        {/* Container cho Desktop Menu và Action buttons */}
                         <div className="flex items-center gap-2 md:gap-4">
                             <motion.div
                                 className="hidden md:flex items-center space-x-2"
@@ -135,7 +109,6 @@ function Navbar({ shouldAnimate = false }) {
                                 animate={hasAnimated ? 'visible' : 'hidden'}
                             >
                                 {navItems.map((item) => (
-                                    // Fix: Sử dụng item.path làm key để tránh remount khi đổi ngôn ngữ
                                     <motion.div key={item.path} className="relative py-2" variants={itemVariants}>
                                         <a
                                             href={item.path}
@@ -158,75 +131,9 @@ function Navbar({ shouldAnimate = false }) {
                                 ))}
                             </motion.div>
 
-                            {/* Language Selector - Hiển thị cả Mobile và Desktop */}
-                            <motion.div
-                                className="relative"
-                                ref={languageDropdownRef}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ delay: 0.5 }}
-                            >
-                                <button
-                                    className="flex items-center cursor-pointer gap-1.5 px-2 py-1 text-gray-700 border border-green-600 hover:text-green-600 transition-colors duration-300 rounded-md hover:bg-gray-100"
-                                    onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}
-                                    aria-label="Select language"
-                                >
-                                    <span className="text-lg">{FLAGS[language]}</span>
-                                    <span className="text-sm font-medium uppercase">{language}</span>
-                                </button>
-
-                                {/* Language Dropdown */}
-                                <AnimatePresence>
-                                    {isLanguageDropdownOpen && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: -10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -10 }}
-                                            transition={{ duration: 0.15 }}
-                                            className="absolute right-0 mt-2 w-36 bg-white border border-gray-200 rounded-lg shadow-lg z-50"
-                                        >
-                                            <button
-                                                onClick={() => {
-                                                    changeLanguage('en');
-                                                    setIsLanguageDropdownOpen(false);
-                                                }}
-                                                className={`block w-full text-left px-3 py-2 text-[15px] transition-colors ${
-                                                    language === 'en'
-                                                        ? 'bg-green-50 text-green-700 font-medium'
-                                                        : 'text-gray-700 cursor-pointer hover:bg-gray-100'
-                                                }`}
-                                            >
-                                                {FLAGS.en} <span className="ml-1">English</span>
-                                            </button>
-                                            <button
-                                                onClick={() => {
-                                                    changeLanguage('vi');
-                                                    setIsLanguageDropdownOpen(false);
-                                                }}
-                                                className={`block w-full text-left px-3 py-2 text-[15px] transition-colors border-t ${
-                                                    language === 'vi'
-                                                        ? 'bg-green-50 text-green-700 font-medium'
-                                                        : 'text-gray-700 cursor-pointer hover:bg-gray-100'
-                                                }`}
-                                            >
-                                                {FLAGS.vi} <span className="ml-1">Tiếng Việt</span>
-                                            </button>
-                                            <button
-                                                onClick={() => {
-                                                    changeLanguage('ja');
-                                                    setIsLanguageDropdownOpen(false);
-                                                }}
-                                                className={`block w-full text-left px-3 py-2 text-[15px] transition-colors border-t rounded-b ${
-                                                    language === 'ja'
-                                                        ? 'bg-green-50 text-green-700 font-medium'
-                                                        : 'text-gray-700 cursor-pointer hover:bg-gray-100'
-                                                }`}
-                                            >
-                                                {FLAGS.ja} <span className="ml-1">日本語</span>
-                                            </button>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
+                            {/* Language Selector mới */}
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
+                                <LanguageSelector language={language} onChange={changeLanguage} />
                             </motion.div>
 
                             {/* Mobile Menu Button - Right */}

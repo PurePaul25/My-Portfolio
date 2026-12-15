@@ -58,9 +58,14 @@ function About() {
 
     const timeLine = [
         {
-            year: t.about.year2025,
+            year: t.about.year2026,
             title: t.about.present,
             desc: t.about.present_desc,
+        },
+        {
+            year: t.about.year2025,
+            title: t.about.building,
+            desc: t.about.building_desc,
         },
         {
             year: t.about.year2024,
